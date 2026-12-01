@@ -58,6 +58,9 @@ float		_fMagic3DItemPosScaleWide
 float		_fInventory3DItemPosScale
 float		_fMagic3DItemPosScale
 
+; Bool
+bool		_bInitComplete				= TRUE
+
 
 ; PROPERTIES --------------------------------------------------------------------------------------
 
@@ -80,13 +83,14 @@ bool property						IsGamepad auto
 int property						FavoriteCurrentGroup auto
 bool property						UnequipArmor auto
 bool property						UnequipHands auto
-bool 								firstruncomplete = FALSE
 
 
 ; INITIALIZATION ----------------------------------------------------------------------------------
 
 ; @overrides SKI_ConfigBase
 event OnConfigInit()
+	_bInitComplete = false
+
 	; Strings used as variable values
 	_alignmentValues = new string[3]
 	_alignmentValues[0] = "left"
@@ -125,20 +129,17 @@ event OnConfigInit()
 endEvent
 
 event OnConfigRegister()
-	; If we wait for ConfigRegister rather than ConfigInit, we might not need to do loop-de-loops
-	; OnConfigRegister appears to run after all other SkyUI scripts have completed their inits
 	LoadSettings()
-	firstruncomplete = TRUE
+	_bInitComplete = TRUE
 endEvent
 
 ; @implements SKI_QuestBase
 event OnGameReload()
 	parent.OnGameReload()
-	; If we don't do condition check, LoadSettings() ends up running twice on new game.
-	; This is a waste of resources and a vector for papy errors since OnGameReload fires close to OnConfigInit,
-	; and before OnConfigRegister
-	if firstruncomplete 
+	if _bInitComplete 
 		LoadSettings()
+	else
+		_bInitComplete = TRUE
 	endIf
 endEvent
 
