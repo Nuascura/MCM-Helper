@@ -129,6 +129,10 @@ event OnConfigInit()
 endEvent
 
 event OnConfigRegister()
+	RegisterForSingleUpdate(3.0)
+endEvent
+
+event OnUpdate()
 	LoadSettings()
 	_bInitComplete = TRUE
 endEvent
@@ -139,7 +143,7 @@ event OnGameReload()
 	if _bInitComplete 
 		LoadSettings()
 	else
-		_bInitComplete = TRUE
+		RegisterForSingleUpdate(3.0)
 	endIf
 endEvent
 
@@ -384,6 +388,7 @@ bool property DisablePositioning3DItem
 endProperty
 
 function LoadSettings()
+	Debug.Trace("NUA TEST: LoadSettings()")
 	if !MCM.IsInstalled()
 		Debug.Trace("MCM Helper DLL is not installed or not correctly loaded.")
 		return
